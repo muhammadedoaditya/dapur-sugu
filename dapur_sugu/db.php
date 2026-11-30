@@ -1,15 +1,23 @@
 <?php
-$host     = 'localhost';
-$dbname   = 'dapur_sugu';
-$user     = 'postgres';
-$password = 'edoadit68';
+$databaseUrl = getenv('DATABASE_URL');
 
-$conn = pg_connect("host=$host dbname=$dbname user=$user password=$password");
-
-if (!$conn) {
-    die("Koneksi gagal: " . pg_last_error());
+if ($databaseUrl) {
+    $parts = parse_url($databaseUrl);
+    $host = $parts['host'] ?? 'localhost';
+    $port = $parts['port'] ?? '5432';
+    $dbname = isset($parts['path']) ? ltrim($parts['path'], '/') : 'railway';
+    $user = $parts['user'] ?? 'postgres';
+    $password = $parts['pass'] ?? '';
+} else {
+    $host = getenv('PGHOST') ?: 'localhost';
+    $port = getenv('PGPORT') ?: '5432';
+    $dbname = getenv('PGDATABASE') ?: 'dapur_sugu';
+    $user = getenv('PGUSER') ?: 'postgres';
+    $password = getenv('PGPASSWORD') ?: '';
 }
 
-// Set search_path ke skema public
-pg_query($conn, "SET search_path TO public");
-?>
+$conn = pg_connect("host=$host port=$port dbname=$dbname user=$user password=$password");
+
+if (!$conn) {
+    die("Koneksi ke database PostgreSQL gagal.");
+}
