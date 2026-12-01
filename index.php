@@ -238,9 +238,18 @@ if (isset($_POST['update_member'])) {
 // MEMBER: Delete
 if (isset($_GET['delete_pelanggan'])) {
     $id_pelanggan = $_GET['delete_pelanggan'];
-    $r = @pg_query_params($conn, "DELETE FROM pelanggan WHERE id_pelanggan = $1", array($id_pelanggan));
-    $message .= $r ? notif("Data member $id_pelanggan berhasil dihapus.")
-                   : notif("Gagal menghapus member (sudah memiliki riwayat pesanan): " . pg_last_error($conn), false);
+    pg_query($conn, "BEGIN");
+    $r_member = @pg_query_params($conn, "DELETE FROM member WHERE id_pelanggan = $1", array($id_pelanggan));
+    $r_pelanggan = @pg_query_params($conn, "DELETE FROM pelanggan WHERE id_pelanggan = $1", array($id_pelanggan));
+
+    if ($r_member && $r_pelanggan) {
+        pg_query($conn, "COMMIT");
+        $message .= notif("Data member $id_pelanggan berhasil dihapus.");
+    } else {
+        $err = pg_last_error($conn);
+        pg_query($conn, "ROLLBACK");
+        $message .= notif("Gagal menghapus member (sudah memiliki riwayat pesanan): " . $err, false);
+    }
 }
 
 // MENU: Create
