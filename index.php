@@ -755,7 +755,7 @@ if ($res_mn_opt) {
             </div>
             <div class="brand-title">
                 <h1>Dashboard Manajemen Pemesanan – Dapur Sugu</h1>
-                <p>Paralel 5 - Kelompok 11 &bull; Basis Data KOM120F</p>
+                <p>Paralel 5 - Kelompok 11 &bull; Basis Data KOM2206</p>
             </div>
         </div>
     </div>
