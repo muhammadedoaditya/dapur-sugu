@@ -229,6 +229,24 @@ if (isset($_POST['upgrade_member'])) {
     }
 }
 
+// MEMBER: Downgrade ke Pelanggan Umum (Cabut Status Member)
+if (isset($_GET['downgrade_member'])) {
+    $id_pelanggan = $_GET['downgrade_member'];
+    pg_query($conn, "BEGIN");
+    $del_mbr  = @pg_query_params($conn, "DELETE FROM member WHERE id_pelanggan = $1", array($id_pelanggan));
+    $upd_plg  = @pg_query_params($conn, "UPDATE pelanggan SET status_member = 'Non_Member' WHERE id_pelanggan = $1", array($id_pelanggan));
+    $ins_umum = @pg_query_params($conn, "INSERT INTO pelanggan_umum (id_pelanggan, sumber_informasi) VALUES ($1, 'Eks-Member') ON CONFLICT DO NOTHING", array($id_pelanggan));
+
+    if ($del_mbr && $upd_plg && $ins_umum) {
+        pg_query($conn, "COMMIT");
+        $message .= notif("Status member $id_pelanggan berhasil dicabut (dialihkan ke Pelanggan Umum).");
+    } else {
+        $err = pg_last_error($conn);
+        pg_query($conn, "ROLLBACK");
+        $message .= notif("Gagal mencabut status member: " . $err, false);
+    }
+}
+
 // MEMBER: Update
 if (isset($_POST['update_member'])) {
     $id_pelanggan   = trim($_POST['id_pelanggan']);
@@ -890,6 +908,11 @@ if ($res_mn_opt) {
                         <td class="num"><span class="badge badge-green"><?= htmlspecialchars($row['persen_diskon']) ?>%</span></td>
                         <td class="action-links">
                             <a class="btn-link btn-edit" href="?edit_member=<?= urlencode($row['id_pelanggan']) ?>#panel-edit">Edit</a>
+                            <a href="?downgrade_member=<?= urlencode($row['id_pelanggan']) ?>"
+                               onclick="return confirm('Cabut status member <?= htmlspecialchars($row['id_pelanggan']) ?> dan alihkan ke Pelanggan Umum? Riwayat pesanan tetap aman.')"
+                               style="padding: 4px 10px; border-radius: 12px; border: 1px solid #d97706; color: #b45309; background: #fffbeb; text-decoration: none; font-size: 0.78rem; font-weight: 600;">
+                               Cabut
+                            </a>
                             <a class="btn-link btn-del" href="?delete_pelanggan=<?= urlencode($row['id_pelanggan']) ?>" onclick="return confirm('Yakin ingin menghapus member <?= $idpl ?>?');">Hapus</a>
                         </td>
                     </tr>
