@@ -159,31 +159,73 @@ if (isset($_POST['add_member'])) {
         && $no_telepon !== '' && $alamat !== '' && $kode_member !== '' && strlen($kode_member) <= 8
         && is_numeric($persen_diskon) && $persen_diskon >= 0 && $persen_diskon <= 100) {
 
-        pg_query($conn, "BEGIN");
-        $r1 = @pg_query_params($conn,
-            "INSERT INTO pelanggan (id_pelanggan, nama_pelanggan, no_telepon, alamat, status_member)
-             VALUES ($1, $2, $3, $4, 'Member')",
-            array($id_pelanggan, $nama_pelanggan, $no_telepon, $alamat)
-        );
+        $cek_umum = pg_query_params($conn, "SELECT 1 FROM pelanggan_umum WHERE id_pelanggan = $1", array($id_pelanggan));
+        $cek_plg  = pg_query_params($conn, "SELECT 1 FROM pelanggan WHERE id_pelanggan = $1", array($id_pelanggan));
 
-        $r2 = false;
-        if ($r1) {
+        if ($cek_umum && pg_num_rows($cek_umum) > 0) {
+            $message .= notif("ID $id_pelanggan sudah terdaftar sebagai Pelanggan Umum. Gunakan menu Upgrade Pelanggan Umum ke Member di bawah agar data tidak ganda.", false);
+        } elseif ($cek_plg && pg_num_rows($cek_plg) > 0) {
+            $message .= notif("ID Pelanggan $id_pelanggan sudah terdaftar. Gunakan ID baru lainnya.", false);
+        } else {
+            pg_query($conn, "BEGIN");
+            $r1 = @pg_query_params($conn,
+                "INSERT INTO pelanggan (id_pelanggan, nama_pelanggan, no_telepon, alamat, status_member)
+                 VALUES ($1, $2, $3, $4, 'Member')",
+                array($id_pelanggan, $nama_pelanggan, $no_telepon, $alamat)
+            );
             $r2 = @pg_query_params($conn,
                 "INSERT INTO member (id_pelanggan, kode_member, tanggal_daftar, poin_loyalitas, persen_diskon)
                  VALUES ($1, $2, CURRENT_DATE, 0, $3)",
                 array($id_pelanggan, $kode_member, $persen_diskon)
             );
-        }
 
-        if ($r1 && $r2) {
-            pg_query($conn, "COMMIT");
-            $message .= notif("Member baru $id_pelanggan ($nama_pelanggan - $kode_member) berhasil didaftarkan!");
-        } else {
-            pg_query($conn, "ROLLBACK");
-            $message .= notif("Gagal mendaftarkan member. Pastikan ID Pelanggan, No Telepon, dan Kode Member belum terdaftar.", false);
+            if ($r1 && $r2) {
+                pg_query($conn, "COMMIT");
+                $message .= notif("Member baru $nama_pelanggan ($id_pelanggan) berhasil didaftarkan.");
+            } else {
+                $err = pg_last_error($conn);
+                pg_query($conn, "ROLLBACK");
+                $message .= notif("Gagal mendaftarkan member: " . $err, false);
+            }
         }
     } else {
-        $message .= notif("Input member tidak valid. Pastikan semua kolom terisi dan diskon 0-100%.", false);
+        $message .= notif("Pastikan seluruh kolom terisi dengan format yang valid.", false);
+    }
+}
+
+// MEMBER: Upgrade dari Pelanggan Umum
+if (isset($_POST['upgrade_member'])) {
+    $id_pelanggan  = strtoupper(trim($_POST['id_pelanggan_upgrade'] ?? ''));
+    $kode_member   = strtoupper(trim($_POST['kode_member_upgrade'] ?? ''));
+    $persen_diskon = $_POST['persen_diskon_upgrade'] ?? 5;
+
+    if ($id_pelanggan !== '' && $kode_member !== '' && strlen($kode_member) <= 8
+        && is_numeric($persen_diskon) && $persen_diskon >= 0 && $persen_diskon <= 100) {
+
+        $cek_umum = pg_query_params($conn, "SELECT 1 FROM pelanggan_umum WHERE id_pelanggan = $1", array($id_pelanggan));
+        if (!$cek_umum || pg_num_rows($cek_umum) === 0) {
+            $message .= notif("Pelanggan $id_pelanggan tidak ditemukan di daftar Pelanggan Umum.", false);
+        } else {
+            pg_query($conn, "BEGIN");
+            $del_umum = @pg_query_params($conn, "DELETE FROM pelanggan_umum WHERE id_pelanggan = $1", array($id_pelanggan));
+            $upd_plg  = @pg_query_params($conn, "UPDATE pelanggan SET status_member = 'Member' WHERE id_pelanggan = $1", array($id_pelanggan));
+            $ins_mbr  = @pg_query_params($conn,
+                "INSERT INTO member (id_pelanggan, kode_member, tanggal_daftar, poin_loyalitas, persen_diskon)
+                 VALUES ($1, $2, CURRENT_DATE, 0, $3)",
+                array($id_pelanggan, $kode_member, $persen_diskon)
+            );
+
+            if ($del_umum && $upd_plg && $ins_mbr) {
+                pg_query($conn, "COMMIT");
+                $message .= notif("Pelanggan Umum $id_pelanggan berhasil di-upgrade menjadi Member ($kode_member).");
+            } else {
+                $err = pg_last_error($conn);
+                pg_query($conn, "ROLLBACK");
+                $message .= notif("Gagal meng-upgrade pelanggan ke member: " . $err, false);
+            }
+        }
+    } else {
+        $message .= notif("Data upgrade member tidak valid.", false);
     }
 }
 
@@ -893,6 +935,52 @@ if ($res_mn_opt) {
                 </form>
             </div>
         </details>
+
+        <?php
+$q_pelanggan_umum = pg_query($conn, "
+    SELECT p.id_pelanggan, p.nama_pelanggan, p.no_telepon
+    FROM pelanggan p
+    INNER JOIN pelanggan_umum pu ON p.id_pelanggan = pu.id_pelanggan
+    ORDER BY p.id_pelanggan ASC
+");
+?>
+
+<details class="form-accordion" style="margin-top: 12px;">
+    <summary class="accordion-trigger">
+        <span>&#8593; Upgrade Pelanggan Umum ke Member</span>
+        <span class="accordion-hint">Klik untuk pilih pelanggan umum</span>
+    </summary>
+    <div class="accordion-body">
+        <?php if ($q_pelanggan_umum && pg_num_rows($q_pelanggan_umum) > 0): ?>
+            <form method="POST" action="" class="form-grid">
+                <div class="field">
+                    <label>Pilih Pelanggan Umum</label>
+                    <select name="id_pelanggan_upgrade" required>
+                        <option value="">-- Pilih Pelanggan --</option>
+                        <?php while ($u = pg_fetch_assoc($q_pelanggan_umum)): ?>
+                            <option value="<?= htmlspecialchars($u['id_pelanggan']) ?>">
+                                <?= htmlspecialchars($u['id_pelanggan'] . ' - ' . $u['nama_pelanggan'] . ' (' . $u['no_telepon'] . ')') ?>
+                            </option>
+                        <?php endwhile; ?>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Kode Member Baru (maks. 8)</label>
+                    <input type="text" name="kode_member_upgrade" placeholder="MBR00006" maxlength="8" required>
+                </div>
+                <div class="field">
+                    <label>Persen Diskon (%)</label>
+                    <input type="number" name="persen_diskon_upgrade" value="5" min="0" max="100" step="0.5" required>
+                </div>
+                <div class="field" style="display: flex; align-items: flex-end;">
+                    <button type="submit" name="upgrade_member" class="btn btn-primary">Upgrade ke Member</button>
+                </div>
+            </form>
+        <?php else: ?>
+            <p style="margin: 0; color: #555;">Saat ini seluruh data Pelanggan Umum sudah berstatus Member.</p>
+        <?php endif; ?>
+    </div>
+</details>
 
         <?php if ($edit_member): ?>
         <div class="form-panel edit-mode" id="panel-edit">
