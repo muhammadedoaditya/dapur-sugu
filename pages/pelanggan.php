@@ -432,8 +432,7 @@ $umum_dropdown = pg_query($conn,
     </div>
 
     <div class="panel-note">
-        Tombol <strong>Cabut</strong> memindahkan member kembali ke <code>PELANGGAN_UMUM</code> tanpa menghapus riwayat pesanannya.
-        Tombol <strong>Hapus</strong> menghapus permanen data induk di <code>PELANGGAN</code> (diblokir <code>ON DELETE RESTRICT</code> kalau sudah punya pesanan).
+        Kelola data pelanggan reguler dan member aktif beserta diskon yang berlaku untuk tiap member.
     </div>
 
     <div class="table-wrap">
