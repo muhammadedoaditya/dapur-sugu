@@ -214,8 +214,7 @@ $next_krm_id = generateNextId($conn, 'pengiriman');
     </div>
 
     <div class="panel-note">
-        Atribut <strong>Waktu Keberangkatan</strong> boleh kosong (<code>NULL</code>) saat status masih <strong>Menunggu</strong>, lalu terisi otomatis ketika status berubah jadi <strong>Dalam Perjalanan</strong> atau <strong>Tersampaikan</strong>.
-        Status pengiriman ikut tersinkron otomatis dua arah dengan tabel <code>PESANAN</code>.
+        Atur jadwal pengantaran dan penugasan kurir untuk setiap pesanan. Status kirim otomatis tersinkron dengan status pesanan.
     </div>
 
     <form method="GET" action="index.php" class="filter-bar">

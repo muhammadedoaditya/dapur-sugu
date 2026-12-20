@@ -164,34 +164,34 @@ $aktif_res = pg_query($conn,
         <h2>Akses Cepat Modul Basis Data</h2>
         <span class="table-tag">11 TABEL AKTIF</span>
     </div>
-    <div class="dash-grid">
-        <a class="quick-card" href="index.php?page=staff">
-            <strong>Data Staff (<?= (int)$ops['jml_staff'] ?>)</strong>
-            <span>Kelola pengelola, pegawai, dan relasi supervisi rekursif.</span>
+    <div class="quick-access-grid">
+        <a class="quick-access-btn" href="index.php?page=staff">
+            <strong>Data Staff</strong>
+            <span>Kelola tim dapur, admin, dan atasan langsung.</span>
         </a>
-        <a class="quick-card" href="index.php?page=menu">
-            <strong>Katalog Menu (<?= (int)$ops['jml_menu'] ?>)</strong>
-            <span>Daftar paket katering, kategori, dan harga satuan terbaru.</span>
+        <a class="quick-access-btn" href="index.php?page=menu">
+            <strong>Katalog Menu</strong>
+            <span>Daftar paket katering, kategori, dan harga.</span>
         </a>
-        <a class="quick-card" href="index.php?page=pelanggan">
-            <strong>Pelanggan &amp; Member (<?= (int)$ops['jml_pelanggan'] ?>)</strong>
-            <span>Kelola <?= (int)$ops['jml_member'] ?> member, <?= (int)$ops['jml_umum'] ?> umum, upgrade, dan cabut status.</span>
+        <a class="quick-access-btn" href="index.php?page=pelanggan">
+            <strong>Pelanggan &amp; Member</strong>
+            <span>Kelola data pelanggan dan diskon member.</span>
         </a>
-        <a class="quick-card" href="index.php?page=pesanan">
-            <strong>Pesanan Katering (<?= (int)$ops['psn_total'] ?>)</strong>
-            <span>Pencatatan order, jadwal kirim, catatan khusus, dan status.</span>
+        <a class="quick-access-btn" href="index.php?page=pesanan">
+            <strong>Pesanan Katering</strong>
+            <span>Catat order masuk, jadwal kirim, dan status.</span>
         </a>
-        <a class="quick-card" href="index.php?page=detail_pesanan">
-            <strong>Rincian Item (<?= (int)$ops['jml_detail'] ?>)</strong>
-            <span>Detail porsi per pesanan dengan harga historis otomatis.</span>
+        <a class="quick-access-btn" href="index.php?page=detail_pesanan">
+            <strong>Rincian Item</strong>
+            <span>Atur menu dan jumlah porsi tiap pesanan.</span>
         </a>
-        <a class="quick-card" href="index.php?page=pengiriman">
+        <a class="quick-access-btn" href="index.php?page=pengiriman">
             <strong>Pengiriman &amp; Kurir</strong>
-            <span>Jadwal keberangkatan dan penugasan pegawai pengantar.</span>
+            <span>Jadwal antar dan penugasan kurir.</span>
         </a>
-        <a class="quick-card" href="index.php?page=keuangan">
+        <a class="quick-access-btn" href="index.php?page=keuangan">
             <strong>Keuangan &amp; Arus Kas</strong>
-            <span>Catat <?= (int)$keu['cnt_masuk'] ?> pemasukan pesanan dan <?= (int)$keu['cnt_keluar'] ?> pengeluaran dapur.</span>
+            <span>Pantau pemasukan pesanan dan pengeluaran.</span>
         </a>
     </div>
 </section>

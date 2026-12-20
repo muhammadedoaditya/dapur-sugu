@@ -123,7 +123,7 @@ $next_menu_id = generateNextId($conn, 'menu');
     </div>
 
     <div class="panel-note">
-        Perubahan harga di katalog hanya berlaku buat item pesanan yang baru ditambahkan. Harga transaksi lama tetap aman tersimpan di <code>DETAIL_PESANAN.Harga_Satuan</code>.
+        Catat pesanan masuk, jadwal kirim, dan status pengerjaan. Total harga dihitung otomatis dari menu yang dipesan serta diskon member.
     </div>
 
     <form method="GET" action="index.php" class="filter-bar">

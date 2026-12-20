@@ -465,8 +465,7 @@ $next_trx_id = generateNextId($conn, 'transaksi');
     </div>
 
     <div class="panel-note">
-        Kolom <strong>ID Pesanan</strong> diberi constraint <code>UNIQUE</code> (relasi <strong>1:1</strong>), jadi satu pesanan tidak bisa tercatat dibayar dua kali.
-        Gunakan tombol <strong>Lunasi</strong> untuk mengubah pembayaran <strong>DP</strong> menjadi <strong>Lunas</strong> dalam sekali klik.
+        Catat pembayaran masuk dari setiap pesanan, baik DP maupun lunas. Klik <strong>Lunasi</strong> jika sisa pembayaran sudah selesai.
     </div>
 
     <div class="table-wrap">

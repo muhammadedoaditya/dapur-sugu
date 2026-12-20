@@ -747,3 +747,214 @@ details.form-accordion[open] .accordion-hint {
         grid-column: span 1;
     }
 }
+
+.kpi-grid,
+.kpi-grid-3,
+.kpi-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.kpi-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kpi-card {
+    margin-bottom: 16px;
+}
+
+.kpi-grid > .kpi-card,
+.kpi-grid-3 > .kpi-card,
+.kpi-grid-4 > .kpi-card {
+    margin-bottom: 0;
+}
+
+.module-card {
+    margin-bottom: 20px;
+}
+
+.quick-access-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.quick-access-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid #d7ded9;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #181c1a;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.quick-access-btn strong {
+    font-size: 0.95rem;
+    color: #181c1a;
+}
+
+.quick-access-btn span {
+    font-size: 0.82rem;
+    color: #5b635e;
+    line-height: 1.4;
+}
+
+.quick-access-btn:hover {
+    border-color: #16a34a;
+    background: #f0fdf4;
+    transform: translateY(-1px);
+}
+
+.quick-access-btn:hover strong {
+    color: #15803d;
+}
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 18px;
+}
+
+.filter-bar input[type="text"],
+.filter-bar select {
+    flex: 1 1 200px;
+    min-width: 180px;
+    padding: 9px 14px;
+    border: 1px solid #d1d8d4;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #181c1a;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.filter-bar input[type="text"]:focus,
+.filter-bar select:focus {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+
+.filter-bar button,
+.filter-bar .btn-secondary,
+.btn-secondary {
+    flex: 0 0 auto;
+    padding: 9px 20px;
+    border: 1px solid #16a34a;
+    border-radius: 999px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.filter-bar button:hover,
+.filter-bar .btn-secondary:hover,
+.btn-secondary:hover {
+    background: #15803d;
+    border-color: #15803d;
+}
+
+.filter-bar .btn-cancel {
+    flex: 0 0 auto;
+    padding: 9px 18px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #374151;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.filter-bar .btn-cancel:hover {
+    background: #e5e7eb;
+}
+
+.table-tag {
+    display: none !important;
+}
+
+.quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.quick-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    border: 1px solid #86efac;
+    border-radius: 999px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 0.87rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.quick-pill:hover,
+.quick-pill:active {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+}
+
+nav a,
+.top-nav a,
+.nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+nav a:hover,
+.top-nav a:hover,
+.nav-link:hover {
+    background: #f4f5f4;
+    color: #181c1a;
+}
+
+nav a.active,
+nav a[aria-current="page"],
+.top-nav a.active,
+.nav-link.active {
+    color: #181c1a;
+    font-weight: 700;
+    background: #e9ecea;
+    border-bottom: 2px solid #181c1a;
+}
+
+@media (max-width: 768px) {
+    .kpi-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-bar input[type="text"],
+    .filter-bar select,
+    .filter-bar button,
+    .filter-bar .btn-secondary,
+    .filter-bar .btn-cancel {
+        width: 100%;
+    }
+}

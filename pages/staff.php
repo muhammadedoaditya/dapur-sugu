@@ -192,8 +192,7 @@ $next_staff_id = generateNextId($conn, 'staff');
     </div>
 
     <div class="panel-note">
-        Kolom <strong>ID Pengelola</strong> bersifat rekursif ke tabel <code>STAFF</code> dan boleh kosong untuk pimpinan tertinggi.
-        Saat seorang pengelola dihapus, kolom pengelola bawahannya otomatis berubah jadi <code>NULL</code> (<code>ON DELETE SET NULL</code>) selama belum terikat riwayat transaksi.
+        Kelola daftar staf, peran kerja, dan atasan langsungnya. Riwayat pesanan dan transaksi tetap aman jika ada perubahan tim.
     </div>
 
     <form method="GET" action="index.php" class="filter-bar">

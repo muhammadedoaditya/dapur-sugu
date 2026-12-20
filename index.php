@@ -44,7 +44,7 @@ function navActive($target, $current) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -82,10 +82,6 @@ function navActive($target, $current) {
     <?php if (!empty($flash_msg)) echo $flash_msg; ?>
     <?= $page_content ?>
 </main>
-
-<footer class="footer-bar">
-    Dapur Sugu &bull; PostgreSQL &amp; PHP Native &bull; Seluruh 11 Tabel Relasional Aktif (3NF)
-</footer>
 
 </body>
 </html>

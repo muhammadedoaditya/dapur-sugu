@@ -150,6 +150,10 @@ function syncTotalHarga($conn, $id_pesanan) {
     return false;
 }
 
+function navActive($target, $current) {
+    return ($target === $current) ? 'active' : '';
+}
+
 // Sinkronisasi otomatis dari Tabel PESANAN ke Tabel PENGIRIMAN
 function syncPengirimanDariPesanan($conn, $id_pesanan, $status_pesanan, $id_kurir) {
     $id_pesanan = trim($id_pesanan);

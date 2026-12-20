@@ -585,7 +585,7 @@ $umum_dropdown = pg_query($conn,
     </div>
 
     <div class="panel-note">
-        Atribut <strong>Sumber Informasi</strong> boleh dibiarkan kosong (<code>NULL</code>). Gunakan tombol <strong>Upgrade</strong> untuk memindahkan pelanggan umum menjadi member secara atomik agar aturan spesialisasi <em>disjoint</em> tetap terjaga.
+        Kelola data pelanggan reguler dan member aktif beserta diskon yang berlaku untuk tiap member.
     </div>
 
     <div class="table-wrap">

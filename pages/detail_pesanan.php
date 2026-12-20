@@ -192,8 +192,7 @@ if (isset($_GET['edit_det_psn']) && isset($_GET['edit_det_item']) && ctype_digit
     </div>
 
     <div class="panel-note">
-        Menggunakan <strong>Primary Key komposit</strong> <code>(ID_Pesanan, No_Item)</code>.
-        Nilai <strong>Harga Satuan</strong> otomatis disalin dari <code>MENU.Harga</code> saat item dibuat, jadi perubahan harga katalog nanti tidak mengubah nota transaksi lama.
+        Atur pilihan menu dan jumlah porsi untuk setiap pesanan. Harga pada pesanan lama tetap mengikuti harga saat transaksi.
     </div>
 
     <form method="GET" action="index.php" class="filter-bar">
