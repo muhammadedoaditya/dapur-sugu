@@ -161,11 +161,14 @@ if (isset($_POST['add_member'])) {
 
         $cek_umum = pg_query_params($conn, "SELECT 1 FROM pelanggan_umum WHERE id_pelanggan = $1", array($id_pelanggan));
         $cek_plg  = pg_query_params($conn, "SELECT 1 FROM pelanggan WHERE id_pelanggan = $1", array($id_pelanggan));
-
+        $cek_kode = pg_query_params($conn, "SELECT 1 FROM member WHERE kode_member = $1", array($kode_member));
+        
         if ($cek_umum && pg_num_rows($cek_umum) > 0) {
             $message .= notif("ID $id_pelanggan sudah terdaftar sebagai Pelanggan Umum. Gunakan menu Upgrade Pelanggan Umum ke Member di bawah agar data tidak ganda.", false);
         } elseif ($cek_plg && pg_num_rows($cek_plg) > 0) {
             $message .= notif("ID Pelanggan $id_pelanggan sudah terdaftar. Gunakan ID baru lainnya.", false);
+        } elseif ($cek_kode && pg_num_rows($cek_kode) > 0) {
+            $message .= notif("Kode Member $kode_member sudah dipakai member lain. Gunakan kode lain.", false);
         } else {
             pg_query($conn, "BEGIN");
             $r1 = @pg_query_params($conn,
@@ -203,8 +206,11 @@ if (isset($_POST['upgrade_member'])) {
         && is_numeric($persen_diskon) && $persen_diskon >= 0 && $persen_diskon <= 100) {
 
         $cek_umum = pg_query_params($conn, "SELECT 1 FROM pelanggan_umum WHERE id_pelanggan = $1", array($id_pelanggan));
+        $cek_kode = pg_query_params($conn, "SELECT 1 FROM member WHERE kode_member = $1", array($kode_member));
         if (!$cek_umum || pg_num_rows($cek_umum) === 0) {
             $message .= notif("Pelanggan $id_pelanggan tidak ditemukan di daftar Pelanggan Umum.", false);
+        } elseif ($cek_kode && pg_num_rows($cek_kode) > 0) {
+            $message .= notif("Kode Member $kode_member sudah dipakai member lain. Gunakan kode lain.", false);
         } else {
             pg_query($conn, "BEGIN");
             $del_umum = @pg_query_params($conn, "DELETE FROM pelanggan_umum WHERE id_pelanggan = $1", array($id_pelanggan));
