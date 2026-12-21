@@ -39,8 +39,8 @@ if (isset($_POST['add_staff'])) {
         redirectPage('staff', notif("Input staff belum valid. Pastikan ID maksimal 5 karakter, nama, peran, dan no telepon terisi.", false), 'sec-staff');
     }
 
-    if (!ctype_digit($no_telepon)) {
-        redirectPage('staff', notif("Nomor telepon hanya boleh berisi angka.", false), 'sec-staff');
+    if (!ctype_digit($no_telepon) || strlen($no_telepon) > 15) {
+        redirectPage('staff', notif("Nomor telepon hanya boleh berisi angka (maksimal 15 digit).", false), 'sec-staff');
     }
 
     if ($peran === 'Pegawai' && $id_pengelola === null) {
@@ -94,8 +94,8 @@ if (isset($_POST['update_staff'])) {
         redirectPage('staff', notif("Input update staff tidak valid.", false), 'sec-staff');
     }
 
-    if (!ctype_digit($no_telepon)) {
-        redirectPage('staff', notif("Nomor telepon hanya boleh berisi angka.", false), 'sec-staff');
+    if (!ctype_digit($no_telepon) || strlen($no_telepon) > 15) {
+        redirectPage('staff', notif("Nomor telepon hanya boleh berisi angka (maksimal 15 digit).", false), 'sec-staff');
     }
 
     if ($peran === 'Pegawai' && $id_pengelola === null) {
@@ -141,8 +141,7 @@ if (isset($_POST['update_staff'])) {
 if (isset($_GET['delete_staff'])) {
     $id_staff = strtoupper(trim((string)$_GET['delete_staff']));
 
-    $cnt_res = pg_query_params($conn, "SELECT COUNT(*) AS cnt FROM staff WHERE id_pengelola = $1", array($id_staff));
-    $jml_bawahan = ($cnt_res && ($rc = pg_fetch_assoc($cnt_res))) ? (int)$rc['cnt'] : 0;
+    $cnt_res = pg_query_params($conn, "SELECT COUNT(*) AS cnt FROM staff WHERE id_pengelola = $1", array($id_staff));$jml_bawahan = ($cnt_res && ($rc = pg_fetch_assoc($cnt_res))) ? (int)$rc['cnt'] : 0;
 
     $r = @pg_query_params($conn, "DELETE FROM staff WHERE id_staff = $1", array($id_staff));
     if ($r) {
@@ -161,17 +160,13 @@ $filter_peran = trim((string)($_GET['peran'] ?? ''));
 $filter_q     = trim((string)($_GET['q'] ?? ''));
 
 $where  = [];
-$params = [];
-$idx    = 1;
+$params = [];$idx    = 1;
 
-if ($filter_peran !== '' && in_array($filter_peran, $allowed_peran, true)) {
-    $where[]  = "s.peran = $" . $idx++;
-    $params[] = $filter_peran;
+if ($filter_peran !== '' && in_array($filter_peran, $allowed_peran, true)) {$where[]  = "s.peran = $" . $idx++;
+    $params[] =$filter_peran;
 }
-if ($filter_q !== '') {
-    $where[]  = "(s.id_staff ILIKE $" . $idx . " OR s.nama_staff ILIKE $" . $idx . " OR s.no_telepon ILIKE $" . $idx . ")";
-    $params[] = '%' . $filter_q . '%';
-    $idx++;
+if ($filter_q !== '') {$where[]  = "(s.id_staff ILIKE $" . $idx . " OR s.nama_staff ILIKE $" . $idx . " OR s.no_telepon ILIKE $" . $idx . ")";
+    $params[] = '%' . $filter_q . '%';$idx++;
 }
 
 $sql_staff = "SELECT s.id_staff, s.nama_staff, s.peran, s.no_telepon, s.id_pengelola,
@@ -188,16 +183,15 @@ if (!empty($where)) {
 $sql_staff .= " ORDER BY s.peran DESC, s.id_staff ASC";
 
 $staff_result = !empty($params)
-    ? pg_query_params($conn, $sql_staff, $params)
-    : pg_query($conn, $sql_staff);
+    ? pg_query_params($conn, $sql_staff,$params)
+    : pg_query($conn,$sql_staff);
 
 // Opsi dropdown pengelola (khusus peran Pengelola)
-$pengelola_opts = [];
-$pengelola_ids  = [];
+$pengelola_opts = [];$pengelola_ids  = [];
 $opt_res = pg_query($conn, "SELECT id_staff, nama_staff, peran FROM staff WHERE peran = 'Pengelola' ORDER BY id_staff ASC");
 if ($opt_res) {
     while ($ro = pg_fetch_assoc($opt_res)) {
-        $pengelola_opts[] = $ro;
+        $pengelola_opts[] =$ro;
         $pengelola_ids[trim($ro['id_staff'])] = true;
     }
 }
@@ -231,12 +225,12 @@ $next_staff_id = generateNextId($conn, 'staff');
         <input type="text" name="q" value="<?= htmlspecialchars($filter_q) ?>" placeholder="Cari ID, nama, atau no HP...">
         <select name="peran">
             <option value="">Semua Peran</option>
-            <?php foreach ($allowed_peran as $pr): ?>
+            <?php foreach ($allowed_peran as$pr): ?>
                 <option value="<?= htmlspecialchars($pr) ?>" <?= ($filter_peran === $pr) ? 'selected' : '' ?>><?= htmlspecialchars($pr) ?></option>
             <?php endforeach; ?>
         </select>
         <button type="submit" class="btn-secondary">Filter</button>
-        <?php if ($filter_peran !== '' || $filter_q !== ''): ?>
+        <?php if ($filter_peran !== '' ||$filter_q !== ''): ?>
             <a href="index.php?page=staff" class="btn-cancel">Reset</a>
         <?php endif; ?>
     </form>
@@ -291,7 +285,7 @@ $next_staff_id = generateNextId($conn, 'staff');
                         <a class="btn-link btn-edit" href="index.php?page=staff&edit_staff=<?= urlencode($ids) ?>#panel-edit">Edit</a>
                         <a class="btn-link btn-del"
                            href="index.php?page=staff&delete_staff=<?= urlencode($ids) ?>"
-                           onclick="return confirm('Yakin ingin menghapus staff <?= htmlspecialchars($ids) ?>? Jika punya bawahan, kolom atasannya akan otomatis dikosongkan.');">Hapus</a>
+                           onclick="return confirm('Yakin ingin menghapus staff <?= htmlspecialchars($ids, ENT_QUOTES) ?>? Jika punya bawahan, kolom atasannya akan otomatis dikosongkan.');">Hapus</a>
                     </td>
                 </tr>
                 <?php endwhile; ?>
@@ -322,20 +316,20 @@ $next_staff_id = generateNextId($conn, 'staff');
                 <div class="field">
                     <label>Peran</label>
                     <select name="peran" id="peran_add" required>
-                        <?php foreach ($allowed_peran as $pr): ?>
+                        <?php foreach ($allowed_peran as$pr): ?>
                             <option value="<?= htmlspecialchars($pr) ?>"><?= htmlspecialchars($pr) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="field">
                     <label>No Telepon</label>
-                    <input type="tel" name="no_telepon" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
+                    <input type="text" name="no_telepon" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
                 </div>
                 <div class="field">
                     <label id="label_pengelola_add">Pengelola / Atasan (Opsional untuk Pengelola)</label>
                     <select name="id_pengelola" id="pengelola_add">
                         <option value="">-- Tanpa Atasan --</option>
-                        <?php foreach ($pengelola_opts as $opt): ?>
+                        <?php foreach ($pengelola_opts as$opt): ?>
                             <option value="<?= htmlspecialchars(trim($opt['id_staff'])) ?>">
                                 <?= htmlspecialchars(trim($opt['id_staff'])) ?> - <?= htmlspecialchars($opt['nama_staff']) ?>
                             </option>
@@ -364,29 +358,29 @@ $next_staff_id = generateNextId($conn, 'staff');
             <div class="field">
                 <label>Peran</label>
                 <select name="peran" id="peran_edit" required>
-                    <?php foreach ($allowed_peran as $pr): ?>
+                    <?php foreach ($allowed_peran as$pr): ?>
                         <option value="<?= htmlspecialchars($pr) ?>" <?= ($pr === $edit_staff['peran']) ? 'selected' : '' ?>><?= htmlspecialchars($pr) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div class="field">
                 <label>No Telepon</label>
-                <input type="tel" name="no_telepon" value="<?= htmlspecialchars($edit_staff['no_telepon']) ?>" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
+                <input type="text" name="no_telepon" value="<?= htmlspecialchars($edit_staff['no_telepon']) ?>" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
             </div>
             <div class="field">
                 <label id="label_pengelola_edit">Pengelola / Atasan</label>
                 <select name="id_pengelola" id="pengelola_edit">
                     <option value="">-- Tanpa Atasan --</option>
-                    <?php if ($edit_boss !== '' && !isset($pengelola_ids[$edit_boss]) && $edit_boss !== $edit_id): ?>
+                    <?php if ($edit_boss !== '' && !isset($pengelola_ids[$edit_boss]) && $edit_boss !==$edit_id): ?>
                         <option value="<?= htmlspecialchars($edit_boss) ?>" selected>
                             <?= htmlspecialchars($edit_boss) ?> - <?= htmlspecialchars($edit_staff['nama_pengelola_aktif'] ?? $edit_boss) ?> (<?= htmlspecialchars($edit_staff['peran_pengelola_aktif'] ?? '') ?>)
                         </option>
                     <?php endif; ?>
-                    <?php foreach ($pengelola_opts as $opt):
+                    <?php foreach ($pengelola_opts as$opt):
                         $opt_id = trim($opt['id_staff']);
-                        if ($opt_id === $edit_id) continue;
+                        if ($opt_id ===$edit_id) continue;
                     ?>
-                        <option value="<?= htmlspecialchars($opt_id) ?>" <?= ($opt_id === $edit_boss) ? 'selected' : '' ?>>
+                        <option value="<?= htmlspecialchars($opt_id) ?>" <?= ($opt_id ===$edit_boss) ? 'selected' : '' ?>>
                             <?= htmlspecialchars($opt_id) ?> - <?= htmlspecialchars($opt['nama_staff']) ?>
                         </option>
                     <?php endforeach; ?>
