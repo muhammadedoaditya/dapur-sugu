@@ -958,3 +958,87 @@ nav a[aria-current="page"],
         width: 100%;
     }
 }
+
+/* Pemisah tegas antar kartu pesanan customer */
+.cust-order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    margin-top: 8px;
+}
+
+.cust-order-card {
+    background: #ffffff;
+    border: 1.5px solid #cbd5cf;
+    border-top: 4px solid #16a34a;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 12px rgba(24, 28, 26, 0.05);
+}
+
+.cust-order-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #f4f7f5;
+    border: 1px solid #e1e8e3;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+}
+
+.cust-order-head .mono strong {
+    font-size: 1rem;
+    color: #181c1a;
+}
+
+.cust-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.cust-order-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.cust-order-meta > div {
+    background: #fafcfb;
+    border: 1px solid #e5eae7;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.cust-order-card .table-wrap {
+    margin-top: 10px;
+}
+
+.cust-order-total {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    text-align: right;
+    font-size: 0.95rem;
+    color: #181c1a;
+    line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+    .cust-order-card {
+        padding: 14px;
+    }
+
+    .cust-order-total {
+        text-align: left;
+    }
+}

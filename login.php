@@ -206,6 +206,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 0.85rem;
             margin-bottom: 14px;
         }
+
+        .login-demo-box {
+            margin-top: 6px;
+            padding: 12px 14px;
+            background: #f0fdf4;
+            border: 1px dashed #86efac;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            color: #181c1a;
+        }
+
+        .login-demo-title {
+            font-weight: 700;
+            color: #15803d;
+            margin-bottom: 6px;
+        }
+
+        .login-demo-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 0;
+            color: #374151;
+        }
+
+        .login-demo-row code {
+            background: #ffffff;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-weight: 700;
+            color: #15803d;
+        }
     </style>
 </head>
 <body class="login-body">
@@ -256,7 +289,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="password" id="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required>
             </div>
             <button type="submit" class="login-submit">Masuk sebagai Admin</button>
-            <p class="login-hint">Khusus pengelola operasional Dapur Sugu.</p>
+            <div class="login-demo-box">
+                <div class="login-demo-title">Akun Demo untuk Pengecekan Dosen</div>
+                <div class="login-demo-row"><span>Username</span><code>admin</code></div>
+                <div class="login-demo-row"><span>Password</span><code>admin</code></div>
+            </div>
         </form>
     </div>
 
