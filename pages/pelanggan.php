@@ -636,4 +636,198 @@ $next_mbr_id = generateNextId($conn, 'member');
                     <textarea name="alamat" placeholder="Alamat lengkap pelanggan..." required></textarea>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" name="add_member" class="btn-primary">
+                    <button type="submit" name="add_member" class="btn-primary">Simpan Member</button>
+                </div>
+            </form>
+        </div>
+    </details>
+
+    <?php if ($edit_member):
+        $em_id = trim($edit_member['id_pelanggan']);
+    ?>
+    <div class="form-panel edit-mode" id="panel-edit-member">
+        <h3>Edit Data Member — <?= htmlspecialchars($em_id) ?></h3>
+        <form method="POST" action="index.php?page=pelanggan" class="form-grid">
+            <input type="hidden" name="id_pelanggan" value="<?= htmlspecialchars($em_id) ?>">
+            <div class="field">
+                <label>Nama Pelanggan</label>
+                <input type="text" name="nama_pelanggan" value="<?= htmlspecialchars($edit_member['nama_pelanggan']) ?>" required>
+            </div>
+            <div class="field">
+                <label>No Telepon</label>
+                <input type="text" name="no_telepon" value="<?= htmlspecialchars($edit_member['no_telepon']) ?>" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
+            </div>
+            <div class="field">
+                <label>Kode Member (maks. 8)</label>
+                <input type="text" name="kode_member" value="<?= htmlspecialchars(trim($edit_member['kode_member'])) ?>" maxlength="8" required>
+            </div>
+            <div class="field">
+                <label>Tanggal Daftar (maks. hari ini)</label>
+                <input type="date" name="tanggal_daftar" value="<?= htmlspecialchars($edit_member['tanggal_daftar']) ?>" max="<?= $today ?>" required>
+            </div>
+            <div class="field">
+                <label>Poin Loyalitas</label>
+                <input type="number" name="poin_loyalitas" value="<?= (int)$edit_member['poin_loyalitas'] ?>" min="0" required>
+            </div>
+            <div class="field">
+                <label>Diskon Member (%)</label>
+                <input type="number" name="persen_diskon" value="<?= number_format((float)$edit_member['persen_diskon'], 2, '.', '') ?>" min="0" max="100" step="0.01" required>
+            </div>
+            <div class="field full">
+                <label>Alamat Pengantaran</label>
+                <textarea name="alamat" required><?= htmlspecialchars($edit_member['alamat']) ?></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" name="update_member" class="btn-primary">Update Member</button>
+                <a href="index.php?page=pelanggan#sec-member" class="btn-cancel">Batal</a>
+            </div>
+        </form>
+    </div>
+    <?php endif; ?>
+</section>
+
+<!-- ==================== BAGIAN 3: PELANGGAN UMUM ==================== -->
+<section class="module-card" id="sec-umum">
+    <div class="module-header">
+        <h2>Data Pelanggan Umum</h2>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Pelanggan</th>
+                    <th>Nama Pelanggan</th>
+                    <th>No Telepon</th>
+                    <th>Alamat</th>
+                    <th>Sumber Informasi</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php if ($umum_result && pg_num_rows($umum_result) > 0): ?>
+                <?php while ($row = pg_fetch_assoc($umum_result)):
+                    $idp = trim($row['id_pelanggan']);
+                ?>
+                <tr>
+                    <td class="mono"><?= htmlspecialchars($idp) ?></td>
+                    <td><strong><?= htmlspecialchars($row['nama_pelanggan']) ?></strong></td>
+                    <td><?= htmlspecialchars($row['no_telepon']) ?></td>
+                    <td><?= htmlspecialchars($row['alamat']) ?></td>
+                    <td>
+                        <?= ($row['sumber_informasi'] !== null && $row['sumber_informasi'] !== '') ? htmlspecialchars($row['sumber_informasi']) : '<span class="text-muted">-</span>' ?>
+                    </td>
+                    <td class="action-links">
+                        <a class="btn-link btn-warn" href="index.php?page=pelanggan&upgrade_pelanggan=<?= urlencode($idp) ?>#panel-upgrade">Upgrade</a>
+                        <a class="btn-link btn-edit" href="index.php?page=pelanggan&edit_umum=<?= urlencode($idp) ?>#panel-edit-umum">Edit</a>
+                        <a class="btn-link btn-del"
+                           href="index.php?page=pelanggan&delete_pelanggan=<?= urlencode($idp) ?>&from=umum"
+                           onclick="return confirm('Hapus pelanggan umum <?= htmlspecialchars($idp, ENT_QUOTES) ?>?');">Hapus</a>
+                    </td>
+                </tr>
+                <?php endwhile; ?>
+            <?php else: ?>
+                <tr>
+                    <td colspan="6" class="empty-state">Belum ada data pelanggan umum.</td>
+                </tr>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <details class="form-accordion">
+        <summary class="accordion-trigger">
+            <span>+ Tambah Pelanggan Umum Baru</span>
+            <span class="accordion-hint">Klik untuk isi form</span>
+        </summary>
+        <div class="accordion-body">
+            <form method="POST" action="index.php?page=pelanggan" class="form-grid">
+                <div class="field">
+                    <label>ID Pelanggan (maks. 6)</label>
+                    <input type="text" name="id_pelanggan" value="<?= htmlspecialchars($next_plg_id) ?>" maxlength="6" required>
+                </div>
+                <div class="field">
+                    <label>Nama Pelanggan</label>
+                    <input type="text" name="nama_pelanggan" placeholder="Nama lengkap" required>
+                </div>
+                <div class="field">
+                    <label>No Telepon</label>
+                    <input type="text" name="no_telepon" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
+                </div>
+                <div class="field">
+                    <label>Sumber Informasi (Opsional)</label>
+                    <input type="text" name="sumber_informasi" list="sumber_umum_list" maxlength="50" placeholder="Mis. Instagram, Google Maps...">
+                </div>
+                <div class="field full">
+                    <label>Alamat Pengantaran</label>
+                    <textarea name="alamat" placeholder="Alamat lengkap pelanggan..." required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" name="add_umum" class="btn-primary">Simpan Pelanggan Umum</button>
+                </div>
+            </form>
+        </div>
+    </details>
+
+    <?php if ($edit_umum):
+        $eu_id = trim($edit_umum['id_pelanggan']);
+    ?>
+    <div class="form-panel edit-mode" id="panel-edit-umum">
+        <h3>Edit Data Pelanggan Umum — <?= htmlspecialchars($eu_id) ?></h3>
+        <form method="POST" action="index.php?page=pelanggan" class="form-grid">
+            <input type="hidden" name="id_pelanggan" value="<?= htmlspecialchars($eu_id) ?>">
+            <div class="field">
+                <label>Nama Pelanggan</label>
+                <input type="text" name="nama_pelanggan" value="<?= htmlspecialchars($edit_umum['nama_pelanggan']) ?>" required>
+            </div>
+            <div class="field">
+                <label>No Telepon</label>
+                <input type="text" name="no_telepon" value="<?= htmlspecialchars($edit_umum['no_telepon']) ?>" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
+            </div>
+            <div class="field span-2">
+                <label>Sumber Informasi (Opsional)</label>
+                <input type="text" name="sumber_informasi" list="sumber_umum_list" value="<?= htmlspecialchars((string)($edit_umum['sumber_informasi'] ?? '')) ?>" maxlength="50" placeholder="Kosongkan jika belum diketahui">
+            </div>
+            <div class="field full">
+                <label>Alamat Pengantaran</label>
+                <textarea name="alamat" required><?= htmlspecialchars($edit_umum['alamat']) ?></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" name="update_umum" class="btn-primary">Update Pelanggan</button>
+                <a href="index.php?page=pelanggan#sec-umum" class="btn-cancel">Batal</a>
+            </div>
+        </form>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($upgrade_target):
+        $up_id = trim($upgrade_target['id_pelanggan']);
+    ?>
+    <div class="form-panel edit-mode" id="panel-upgrade">
+        <h3>Upgrade ke Member — <?= htmlspecialchars($up_id) ?> (<?= htmlspecialchars($upgrade_target['nama_pelanggan']) ?>)</h3>
+        <form method="POST" action="index.php?page=pelanggan" class="form-grid">
+            <input type="hidden" name="id_pelanggan" value="<?= htmlspecialchars($up_id) ?>">
+            <div class="field">
+                <label>Kode Member Baru (maks. 8)</label>
+                <input type="text" name="kode_member" value="<?= htmlspecialchars($next_mbr_id) ?>" maxlength="8" required>
+            </div>
+            <div class="field">
+                <label>Tanggal Daftar (maks. hari ini)</label>
+                <input type="date" name="tanggal_daftar" value="<?= $today ?>" max="<?= $today ?>" required>
+            </div>
+            <div class="field">
+                <label>Poin Awal</label>
+                <input type="number" name="poin_loyalitas" value="0" min="0" required>
+            </div>
+            <div class="field">
+                <label>Diskon Member (%)</label>
+                <input type="number" name="persen_diskon" value="5.00" min="0" max="100" step="0.01" required>
+            </div>
+            <div class="form-actions">
+                <button type="submit" name="upgrade_member" class="btn-primary">Aktifkan Member</button>
+                <a href="index.php?page=pelanggan#sec-umum" class="btn-cancel">Batal</a>
+            </div>
+        </form>
+    </div>
+    <?php endif; ?>
+</section>
