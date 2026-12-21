@@ -25,6 +25,9 @@ if (isset($_POST['add_member'])) {
     $id_pelanggan   = strtoupper(trim((string)($_POST['id_pelanggan'] ?? '')));
     $nama_pelanggan = trim((string)($_POST['nama_pelanggan'] ?? ''));
     $no_telepon     = trim((string)($_POST['no_telepon'] ?? ''));
+    if (!ctype_digit($no_telepon)) {
+        redirectPage('pelanggan', notif("Nomor telepon hanya boleh berisi angka.", false));
+    }
     $alamat         = trim((string)($_POST['alamat'] ?? ''));
     $kode_member    = strtoupper(trim((string)($_POST['kode_member'] ?? '')));
     $tanggal_daftar = trim((string)($_POST['tanggal_daftar'] ?? date('Y-m-d')));
@@ -84,6 +87,9 @@ if (isset($_POST['update_member'])) {
     $kode_member    = strtoupper(trim((string)($_POST['kode_member'] ?? '')));
     $nama_pelanggan = trim((string)($_POST['nama_pelanggan'] ?? ''));
     $no_telepon     = trim((string)($_POST['no_telepon'] ?? ''));
+    if (!ctype_digit($no_telepon)) {
+        redirectPage('pelanggan', notif("Nomor telepon hanya boleh berisi angka.", false));
+    }
     $alamat         = trim((string)($_POST['alamat'] ?? ''));
     $tanggal_daftar = trim((string)($_POST['tanggal_daftar'] ?? ''));
     $poin_loyalitas = trim((string)($_POST['poin_loyalitas'] ?? ''));
@@ -141,6 +147,9 @@ if (isset($_POST['add_umum'])) {
     $id_pelanggan   = strtoupper(trim((string)($_POST['id_pelanggan'] ?? '')));
     $nama_pelanggan = trim((string)($_POST['nama_pelanggan'] ?? ''));
     $no_telepon     = trim((string)($_POST['no_telepon'] ?? ''));
+    if (!ctype_digit($no_telepon)) {
+        redirectPage('pelanggan', notif("Nomor telepon hanya boleh berisi angka.", false));
+    }
     $alamat         = trim((string)($_POST['alamat'] ?? ''));
     $sumber_raw     = trim((string)($_POST['sumber_informasi'] ?? ''));
     $sumber_db      = ($sumber_raw === '') ? null : $sumber_raw;
@@ -186,6 +195,9 @@ if (isset($_POST['update_umum'])) {
     $id_pelanggan   = strtoupper(trim((string)($_POST['id_pelanggan'] ?? '')));
     $nama_pelanggan = trim((string)($_POST['nama_pelanggan'] ?? ''));
     $no_telepon     = trim((string)($_POST['no_telepon'] ?? ''));
+    if (!ctype_digit($no_telepon)) {
+        redirectPage('pelanggan', notif("Nomor telepon hanya boleh berisi angka.", false));
+    }
     $alamat         = trim((string)($_POST['alamat'] ?? ''));
     $sumber_raw     = trim((string)($_POST['sumber_informasi'] ?? ''));
     $sumber_db      = ($sumber_raw === '') ? null : $sumber_raw;
@@ -507,7 +519,7 @@ $umum_dropdown = pg_query($conn,
                 </div>
                 <div class="field">
                     <label>No Telepon</label>
-                    <input type="text" name="no_telepon" placeholder="0812xxxxxxxx" maxlength="15" required>
+                    <input type="tel" name="no_telepon" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
                 </div>
                 <div class="field">
                     <label>Tanggal Daftar</label>
@@ -549,7 +561,7 @@ $umum_dropdown = pg_query($conn,
             </div>
             <div class="field">
                 <label>No Telepon</label>
-                <input type="text" name="no_telepon" value="<?= htmlspecialchars($edit_member['no_telepon']) ?>" maxlength="15" required>
+                <input type="tel" name="no_telepon" value="<?= htmlspecialchars($edit_member['no_telepon']) ?>" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
             </div>
             <div class="field">
                 <label>Tanggal Daftar</label>
@@ -653,7 +665,7 @@ $umum_dropdown = pg_query($conn,
                 </div>
                 <div class="field">
                     <label>No Telepon</label>
-                    <input type="text" name="no_telepon" placeholder="0812xxxxxxxx" maxlength="15" required>
+                    <input type="tel" name="no_telepon" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
                 </div>
                 <div class="field">
                     <label>Sumber Informasi (Opsional)</label>
@@ -728,7 +740,7 @@ $umum_dropdown = pg_query($conn,
             </div>
             <div class="field">
                 <label>No Telepon</label>
-                <input type="text" name="no_telepon" value="<?= htmlspecialchars($edit_umum['no_telepon']) ?>" maxlength="15" required>
+                <input type="tel" name="no_telepon" value="<?= htmlspecialchars($edit_umum['no_telepon']) ?>" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
             </div>
             <div class="field">
                 <label>Sumber Informasi (Opsional)</label>

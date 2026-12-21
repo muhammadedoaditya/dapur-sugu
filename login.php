@@ -272,7 +272,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <div class="field">
                 <label for="no_telepon">Nomor Telepon Terdaftar</label>
-                <input type="tel" id="no_telepon" name="no_telepon" placeholder="Contoh: 081234567890" required>
+                <input type="tel" name="no_telepon" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
             </div>
             <button type="submit" class="login-submit">Lihat Pesanan Saya</button>
             <p class="login-hint">Gunakan ID Pelanggan dan nomor telepon yang tercatat saat pemesanan.</p>

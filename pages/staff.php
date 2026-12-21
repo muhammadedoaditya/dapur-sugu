@@ -1,16 +1,22 @@
 <?php
+if (!isset($conn)) {
+    header('Location: ../login.php');
+    exit;
+}
+requireAdmin();
+
 // Cegah loop hierarki atasan (mis. A jadi atasan B dan B jadi atasan A)
 function hasStaffCycle($conn, $id_staff, $candidate_boss) {
-    $visited = [$id_staff => true];
-    $curr    = $candidate_boss;
+    $visited = [strtoupper(trim($id_staff)) => true];
+    $curr    = strtoupper(trim($candidate_boss));
     while ($curr !== '') {
         if (isset($visited[$curr])) {
             return true;
         }
         $visited[$curr] = true;
-        $res = pg_query_params($conn, "SELECT id_pengelola FROM staff WHERE id_staff = $1", array($curr));
-        $row = $res ? pg_fetch_assoc($res) : null;
-        $curr = ($row && $row['id_pengelola'] !== null) ? trim($row['id_pengelola']) : '';
+        $res  = pg_query_params($conn, "SELECT id_pengelola FROM staff WHERE id_staff = $1", array($curr));
+        $row  = $res ? pg_fetch_assoc($res) : null;
+        $curr = ($row && $row['id_pengelola'] !== null) ? strtoupper(trim($row['id_pengelola'])) : '';
     }
     return false;
 }
@@ -33,8 +39,23 @@ if (isset($_POST['add_staff'])) {
         redirectPage('staff', notif("Input staff belum valid. Pastikan ID maksimal 5 karakter, nama, peran, dan no telepon terisi.", false), 'sec-staff');
     }
 
-    if ($id_pengelola !== null && $id_pengelola === $id_staff) {
-        redirectPage('staff', notif("Staff tidak bisa menjadi pengelola untuk dirinya sendiri.", false), 'sec-staff');
+    if (!ctype_digit($no_telepon)) {
+        redirectPage('staff', notif("Nomor telepon hanya boleh berisi angka.", false), 'sec-staff');
+    }
+
+    if ($peran === 'Pegawai' && $id_pengelola === null) {
+        redirectPage('staff', notif("Staff dengan peran Pegawai wajib memiliki atasan (Pengelola).", false), 'sec-staff');
+    }
+
+    if ($id_pengelola !== null) {
+        if ($id_pengelola === $id_staff) {
+            redirectPage('staff', notif("Staff tidak dapat menjadi atasan bagi dirinya sendiri.", false), 'sec-staff');
+        }
+        $cek_atasan = pg_query_params($conn, "SELECT peran FROM staff WHERE id_staff = $1", array($id_pengelola));
+        $row_atasan = $cek_atasan ? pg_fetch_assoc($cek_atasan) : null;
+        if (!$row_atasan || $row_atasan['peran'] !== 'Pengelola') {
+            redirectPage('staff', notif("Atasan harus dipilih dari staff dengan peran Pengelola.", false), 'sec-staff');
+        }
     }
 
     $cek_id = pg_query_params($conn, "SELECT 1 FROM staff WHERE id_staff = $1", array($id_staff));
@@ -45,13 +66,6 @@ if (isset($_POST['add_staff'])) {
     $cek_hp = pg_query_params($conn, "SELECT 1 FROM staff WHERE no_telepon = $1", array($no_telepon));
     if ($cek_hp && pg_num_rows($cek_hp) > 0) {
         redirectPage('staff', notif("No Telepon $no_telepon sudah dipakai staff lain.", false), 'sec-staff');
-    }
-
-    if ($id_pengelola !== null) {
-        $cek_boss = pg_query_params($conn, "SELECT 1 FROM staff WHERE id_staff = $1", array($id_pengelola));
-        if (!$cek_boss || pg_num_rows($cek_boss) === 0) {
-            redirectPage('staff', notif("ID Pengelola $id_pengelola tidak ditemukan.", false), 'sec-staff');
-        }
     }
 
     $r = @pg_query_params($conn,
@@ -75,17 +89,27 @@ if (isset($_POST['update_staff'])) {
     $pengelola_in = strtoupper(trim((string)($_POST['id_pengelola'] ?? '')));
     $id_pengelola = ($pengelola_in === '') ? null : $pengelola_in;
 
-    if ($id_staff === '' || $nama_staff === '' || $no_telepon === '' || !in_array($peran, $allowed_peran, true)) {
+    if ($id_staff === '' || strlen($id_staff) > 5 || $nama_staff === '' || $no_telepon === ''
+        || !in_array($peran, $allowed_peran, true)) {
         redirectPage('staff', notif("Input update staff tidak valid.", false), 'sec-staff');
+    }
+
+    if (!ctype_digit($no_telepon)) {
+        redirectPage('staff', notif("Nomor telepon hanya boleh berisi angka.", false), 'sec-staff');
+    }
+
+    if ($peran === 'Pegawai' && $id_pengelola === null) {
+        redirectPage('staff', notif("Staff dengan peran Pegawai wajib memiliki atasan (Pengelola).", false), 'sec-staff');
     }
 
     if ($id_pengelola !== null) {
         if ($id_pengelola === $id_staff) {
-            redirectPage('staff', notif("Staff tidak bisa menjadi pengelola untuk dirinya sendiri.", false), 'sec-staff');
+            redirectPage('staff', notif("Staff tidak dapat menjadi atasan bagi dirinya sendiri.", false), 'sec-staff');
         }
-        $cek_boss = pg_query_params($conn, "SELECT 1 FROM staff WHERE id_staff = $1", array($id_pengelola));
-        if (!$cek_boss || pg_num_rows($cek_boss) === 0) {
-            redirectPage('staff', notif("Pengelola $id_pengelola tidak ditemukan.", false), 'sec-staff');
+        $cek_atasan = pg_query_params($conn, "SELECT peran FROM staff WHERE id_staff = $1", array($id_pengelola));
+        $row_atasan = $cek_atasan ? pg_fetch_assoc($cek_atasan) : null;
+        if (!$row_atasan || $row_atasan['peran'] !== 'Pengelola') {
+            redirectPage('staff', notif("Atasan harus dipilih dari staff dengan peran Pengelola.", false), 'sec-staff');
         }
         if (hasStaffCycle($conn, $id_staff, $id_pengelola)) {
             redirectPage('staff', notif("Relasi atasan tidak valid karena membentuk lingkaran hierarki.", false), 'sec-staff');
@@ -113,7 +137,7 @@ if (isset($_POST['update_staff'])) {
     redirectPage('staff', notif("Gagal memperbarui staff: " . formatDbError(pg_last_error($conn)), false), 'sec-staff');
 }
 
-// DELETE (mendemokan ON DELETE SET NULL pada bawahan dan ON DELETE RESTRICT pada riwayat transaksi)
+// DELETE
 if (isset($_GET['delete_staff'])) {
     $id_staff = strtoupper(trim((string)$_GET['delete_staff']));
 
@@ -123,7 +147,7 @@ if (isset($_GET['delete_staff'])) {
     $r = @pg_query_params($conn, "DELETE FROM staff WHERE id_staff = $1", array($id_staff));
     if ($r) {
         $info_null = ($jml_bawahan > 0)
-            ? " $jml_bawahan bawahan otomatis berubah menjadi tanpa pengelola (ON DELETE SET NULL)."
+            ? " $jml_bawahan bawahan otomatis berubah menjadi tanpa atasan."
             : "";
         redirectPage('staff', notif("Data staff $id_staff berhasil dihapus.$info_null"), 'sec-staff');
     }
@@ -167,18 +191,26 @@ $staff_result = !empty($params)
     ? pg_query_params($conn, $sql_staff, $params)
     : pg_query($conn, $sql_staff);
 
-// Opsi dropdown pengelola
-$all_staff_opts = [];
-$opt_res = pg_query($conn, "SELECT id_staff, nama_staff, peran FROM staff ORDER BY peran DESC, id_staff ASC");
+// Opsi dropdown pengelola (khusus peran Pengelola)
+$pengelola_opts = [];
+$pengelola_ids  = [];
+$opt_res = pg_query($conn, "SELECT id_staff, nama_staff, peran FROM staff WHERE peran = 'Pengelola' ORDER BY id_staff ASC");
 if ($opt_res) {
     while ($ro = pg_fetch_assoc($opt_res)) {
-        $all_staff_opts[] = $ro;
+        $pengelola_opts[] = $ro;
+        $pengelola_ids[trim($ro['id_staff'])] = true;
     }
 }
 
 $edit_staff = null;
 if (isset($_GET['edit_staff'])) {
-    $er = pg_query_params($conn, "SELECT * FROM staff WHERE id_staff = $1", array(trim((string)$_GET['edit_staff'])));
+    $er = pg_query_params($conn,
+        "SELECT s.*, b.nama_staff AS nama_pengelola_aktif, b.peran AS peran_pengelola_aktif
+         FROM staff s
+         LEFT JOIN staff b ON s.id_pengelola = b.id_staff
+         WHERE s.id_staff = $1",
+        array(strtoupper(trim((string)$_GET['edit_staff'])))
+    );
     $edit_staff = $er ? pg_fetch_assoc($er) : null;
 }
 
@@ -188,7 +220,6 @@ $next_staff_id = generateNextId($conn, 'staff');
 <section class="module-card" id="sec-staff">
     <div class="module-header">
         <h2>Data Staff &amp; Hierarki Pengelola</h2>
-        <span class="table-tag">STAFF (REKURSIF)</span>
     </div>
 
     <div class="panel-note">
@@ -227,8 +258,8 @@ $next_staff_id = generateNextId($conn, 'staff');
             <tbody>
             <?php if ($staff_result && pg_num_rows($staff_result) > 0): ?>
                 <?php while ($row = pg_fetch_assoc($staff_result)):
-                    $ids   = trim($row['id_staff']);
-                    $id_b  = trim((string)($row['id_pengelola'] ?? ''));
+                    $ids       = trim($row['id_staff']);
+                    $id_b      = trim((string)($row['id_pengelola'] ?? ''));
                     $total_akt = (int)$row['jml_pesanan'] + (int)$row['jml_kirim'] + (int)$row['jml_trx'];
                 ?>
                 <tr>
@@ -241,7 +272,7 @@ $next_staff_id = generateNextId($conn, 'staff');
                             <strong><?= htmlspecialchars($row['nama_pengelola'] ?? $id_b) ?></strong>
                             <small class="text-muted">(<?= htmlspecialchars($id_b) ?>)</small>
                         <?php else: ?>
-                            <span class="badge badge-gray">NULL (Tanpa Atasan)</span>
+                            <span class="badge badge-gray">Tanpa Atasan</span>
                         <?php endif; ?>
                     </td>
                     <td class="num"><?= (int)$row['jml_bawahan'] ?></td>
@@ -260,7 +291,7 @@ $next_staff_id = generateNextId($conn, 'staff');
                         <a class="btn-link btn-edit" href="index.php?page=staff&edit_staff=<?= urlencode($ids) ?>#panel-edit">Edit</a>
                         <a class="btn-link btn-del"
                            href="index.php?page=staff&delete_staff=<?= urlencode($ids) ?>"
-                           onclick="return confirm('Yakin ingin menghapus staff <?= htmlspecialchars($ids) ?>? Jika punya bawahan, kolom pengelolanya akan diset NULL.');">Hapus</a>
+                           onclick="return confirm('Yakin ingin menghapus staff <?= htmlspecialchars($ids) ?>? Jika punya bawahan, kolom atasannya akan otomatis dikosongkan.');">Hapus</a>
                     </td>
                 </tr>
                 <?php endwhile; ?>
@@ -290,7 +321,7 @@ $next_staff_id = generateNextId($conn, 'staff');
                 </div>
                 <div class="field">
                     <label>Peran</label>
-                    <select name="peran" required>
+                    <select name="peran" id="peran_add" required>
                         <?php foreach ($allowed_peran as $pr): ?>
                             <option value="<?= htmlspecialchars($pr) ?>"><?= htmlspecialchars($pr) ?></option>
                         <?php endforeach; ?>
@@ -298,15 +329,15 @@ $next_staff_id = generateNextId($conn, 'staff');
                 </div>
                 <div class="field">
                     <label>No Telepon</label>
-                    <input type="text" name="no_telepon" placeholder="0812xxxxxxxx" maxlength="15" required>
+                    <input type="tel" name="no_telepon" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
                 </div>
                 <div class="field">
-                    <label>Pengelola / Atasan (Opsional)</label>
-                    <select name="id_pengelola">
-                        <option value="">-- Tanpa Atasan (NULL) --</option>
-                        <?php foreach ($all_staff_opts as $opt): ?>
+                    <label id="label_pengelola_add">Pengelola / Atasan (Opsional untuk Pengelola)</label>
+                    <select name="id_pengelola" id="pengelola_add">
+                        <option value="">-- Tanpa Atasan --</option>
+                        <?php foreach ($pengelola_opts as $opt): ?>
                             <option value="<?= htmlspecialchars(trim($opt['id_staff'])) ?>">
-                                <?= htmlspecialchars(trim($opt['id_staff'])) ?> - <?= htmlspecialchars($opt['nama_staff']) ?> (<?= htmlspecialchars($opt['peran']) ?>)
+                                <?= htmlspecialchars(trim($opt['id_staff'])) ?> - <?= htmlspecialchars($opt['nama_staff']) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -319,7 +350,7 @@ $next_staff_id = generateNextId($conn, 'staff');
     </details>
 
     <?php if ($edit_staff):
-        $edit_id = trim($edit_staff['id_staff']);
+        $edit_id   = trim($edit_staff['id_staff']);
         $edit_boss = trim((string)($edit_staff['id_pengelola'] ?? ''));
     ?>
     <div class="form-panel edit-mode" id="panel-edit">
@@ -332,7 +363,7 @@ $next_staff_id = generateNextId($conn, 'staff');
             </div>
             <div class="field">
                 <label>Peran</label>
-                <select name="peran" required>
+                <select name="peran" id="peran_edit" required>
                     <?php foreach ($allowed_peran as $pr): ?>
                         <option value="<?= htmlspecialchars($pr) ?>" <?= ($pr === $edit_staff['peran']) ? 'selected' : '' ?>><?= htmlspecialchars($pr) ?></option>
                     <?php endforeach; ?>
@@ -340,18 +371,23 @@ $next_staff_id = generateNextId($conn, 'staff');
             </div>
             <div class="field">
                 <label>No Telepon</label>
-                <input type="text" name="no_telepon" value="<?= htmlspecialchars($edit_staff['no_telepon']) ?>" maxlength="15" required>
+                <input type="tel" name="no_telepon" value="<?= htmlspecialchars($edit_staff['no_telepon']) ?>" inputmode="numeric" pattern="[0-9]+" maxlength="15" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="081234567890" required>
             </div>
             <div class="field">
-                <label>Pengelola / Atasan</label>
-                <select name="id_pengelola">
-                    <option value="">-- Tanpa Atasan (NULL) --</option>
-                    <?php foreach ($all_staff_opts as $opt):
+                <label id="label_pengelola_edit">Pengelola / Atasan</label>
+                <select name="id_pengelola" id="pengelola_edit">
+                    <option value="">-- Tanpa Atasan --</option>
+                    <?php if ($edit_boss !== '' && !isset($pengelola_ids[$edit_boss]) && $edit_boss !== $edit_id): ?>
+                        <option value="<?= htmlspecialchars($edit_boss) ?>" selected>
+                            <?= htmlspecialchars($edit_boss) ?> - <?= htmlspecialchars($edit_staff['nama_pengelola_aktif'] ?? $edit_boss) ?> (<?= htmlspecialchars($edit_staff['peran_pengelola_aktif'] ?? '') ?>)
+                        </option>
+                    <?php endif; ?>
+                    <?php foreach ($pengelola_opts as $opt):
                         $opt_id = trim($opt['id_staff']);
                         if ($opt_id === $edit_id) continue;
                     ?>
                         <option value="<?= htmlspecialchars($opt_id) ?>" <?= ($opt_id === $edit_boss) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($opt_id) ?> - <?= htmlspecialchars($opt['nama_staff']) ?> (<?= htmlspecialchars($opt['peran']) ?>)
+                            <?= htmlspecialchars($opt_id) ?> - <?= htmlspecialchars($opt['nama_staff']) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -364,3 +400,26 @@ $next_staff_id = generateNextId($conn, 'staff');
     </div>
     <?php endif; ?>
 </section>
+
+<script>
+function syncWajibAtasan(peranId, pengelolaId, labelId) {
+    const peranEl  = document.getElementById(peranId);
+    const atasanEl = document.getElementById(pengelolaId);
+    const labelEl  = document.getElementById(labelId);
+    if (!peranEl || !atasanEl) return;
+
+    const applyRule = () => {
+        const wajib = (peranEl.value === 'Pegawai');
+        atasanEl.required = wajib;
+        if (labelEl) {
+            labelEl.textContent = wajib
+                ? 'Pengelola / Atasan (Wajib untuk Pegawai)'
+                : 'Pengelola / Atasan (Opsional untuk Pengelola)';
+        }
+    };
+    peranEl.addEventListener('change', applyRule);
+    applyRule();
+}
+syncWajibAtasan('peran_add', 'pengelola_add', 'label_pengelola_add');
+syncWajibAtasan('peran_edit', 'pengelola_edit', 'label_pengelola_edit');
+</script>
