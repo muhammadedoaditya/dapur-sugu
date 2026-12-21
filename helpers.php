@@ -219,3 +219,60 @@ function syncPengirimanDariPesanan($conn, $id_pesanan, $status_pesanan, $id_kuri
     }
     return true;
 }
+
+/* =========================================================
+   AUTENTIKASI & HAK AKSES (TANPA TABEL TAMBAHAN)
+   ========================================================= */
+function getEnvVar($key) {
+    $val = getenv($key);
+    if ($val !== false && $val !== '') {
+        return trim((string)$val);
+    }
+    if (isset($_ENV[$key]) && $_ENV[$key] !== '') {
+        return trim((string)$_ENV[$key]);
+    }
+    if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+        return trim((string)$_SERVER[$key]);
+    }
+    return '';
+}
+
+function normalizePhone($phone) {
+    return preg_replace('/[^0-9]/', '', (string)$phone);
+}
+
+function isLoggedIn() {
+    return isset($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'customer'], true);
+}
+
+function isAdmin() {
+    return isLoggedIn() && $_SESSION['role'] === 'admin';
+}
+
+function isCustomer() {
+    return isLoggedIn() && $_SESSION['role'] === 'customer' && !empty($_SESSION['id_pelanggan']);
+}
+
+function requireLogin() {
+    if (!isLoggedIn()) {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        header('Location: login.php');
+        exit;
+    }
+}
+
+function requireAdmin() {
+    requireLogin();
+    if (!isAdmin()) {
+        redirectPage('pesanan_saya', notif('Halaman tersebut hanya dapat diakses oleh admin.', false));
+    }
+}
+
+function requireCustomer() {
+    requireLogin();
+    if (!isCustomer()) {
+        redirectPage('dashboard', notif('Halaman tersebut khusus untuk akun pelanggan.', false));
+    }
+}

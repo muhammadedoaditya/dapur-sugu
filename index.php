@@ -6,8 +6,9 @@ ini_set('display_errors', 1);
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/helpers.php';
+requireLogin();
 
-$allowed_pages = [
+$admin_pages = [
     'dashboard'      => ['title' => 'Dashboard',    'file' => __DIR__ . '/pages/dashboard.php'],
     'staff'          => ['title' => 'Staff',        'file' => __DIR__ . '/pages/staff.php'],
     'menu'           => ['title' => 'Menu',         'file' => __DIR__ . '/pages/menu.php'],
@@ -18,9 +19,19 @@ $allowed_pages = [
     'keuangan'       => ['title' => 'Keuangan',     'file' => __DIR__ . '/pages/keuangan.php'],
 ];
 
-$page = $_GET['page'] ?? 'dashboard';
+$customer_pages = [
+    'pesanan_saya' => ['title' => 'Pesanan Saya', 'file' => __DIR__ . '/pages/pesanan_saya.php'],
+    'katalog_saya' => ['title' => 'Katalog Menu', 'file' => __DIR__ . '/pages/katalog_saya.php'],
+];
+
+$default_page  = isAdmin() ? 'dashboard' : 'pesanan_saya';
+$allowed_pages = isAdmin() ? $admin_pages : $customer_pages;
+
+$raw_page = $_GET['page'] ?? '';
+$page = (is_string($raw_page) && trim($raw_page) !== '') ? trim($raw_page) : $default_page;
+
 if (!array_key_exists($page, $allowed_pages)) {
-    $page = 'dashboard';
+    redirectPage($default_page, notif('Halaman tersebut tidak bisa diakses oleh akun ini.', false));
 }
 
 // Jalankan modul aktif sebelum HTML dicetak supaya redirect PRG bebas error header
@@ -44,7 +55,7 @@ function navActive($target, $current) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -64,17 +75,24 @@ function navActive($target, $current) {
 
 <nav class="subnav">
     <div class="subnav-inner">
-        <a href="index.php?page=dashboard" class="<?= navActive('dashboard', $page) ?>">Dashboard</a>
+        <?php if (isAdmin()): ?>
+            <a href="index.php?page=dashboard" class="<?= navActive('dashboard', $page) ?>">Dashboard</a>
+            <span class="nav-sep" aria-hidden="true"></span>
+            <a href="index.php?page=staff" class="<?= navActive('staff', $page) ?>">Staff</a>
+            <a href="index.php?page=menu" class="<?= navActive('menu', $page) ?>">Katalog Menu</a>
+            <a href="index.php?page=pelanggan" class="<?= navActive('pelanggan', $page) ?>">Pelanggan</a>
+            <span class="nav-sep" aria-hidden="true"></span>
+            <a href="index.php?page=pesanan" class="<?= navActive('pesanan', $page) ?>">Pesanan</a>
+            <a href="index.php?page=detail_pesanan" class="<?= navActive('detail_pesanan', $page) ?>">Rincian Item</a>
+            <a href="index.php?page=pengiriman" class="<?= navActive('pengiriman', $page) ?>">Pengiriman</a>
+            <span class="nav-sep" aria-hidden="true"></span>
+            <a href="index.php?page=keuangan" class="<?= navActive('keuangan', $page) ?>">Keuangan</a>
+        <?php else: ?>
+            <a href="index.php?page=pesanan_saya" class="<?= navActive('pesanan_saya', $page) ?>">Pesanan Saya</a>
+            <a href="index.php?page=katalog_saya" class="<?= navActive('katalog_saya', $page) ?>">Katalog Menu</a>
+        <?php endif; ?>
         <span class="nav-sep" aria-hidden="true"></span>
-        <a href="index.php?page=staff" class="<?= navActive('staff', $page) ?>">Staff</a>
-        <a href="index.php?page=menu" class="<?= navActive('menu', $page) ?>">Katalog Menu</a>
-        <a href="index.php?page=pelanggan" class="<?= navActive('pelanggan', $page) ?>">Pelanggan</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="index.php?page=pesanan" class="<?= navActive('pesanan', $page) ?>">Pesanan</a>
-        <a href="index.php?page=detail_pesanan" class="<?= navActive('detail_pesanan', $page) ?>">Rincian Item</a>
-        <a href="index.php?page=pengiriman" class="<?= navActive('pengiriman', $page) ?>">Pengiriman</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="index.php?page=keuangan" class="<?= navActive('keuangan', $page) ?>">Keuangan</a>
+        <a href="logout.php" class="nav-logout" onclick="return confirm('Keluar dari akun ini?');">Keluar</a>
     </div>
 </nav>
 
